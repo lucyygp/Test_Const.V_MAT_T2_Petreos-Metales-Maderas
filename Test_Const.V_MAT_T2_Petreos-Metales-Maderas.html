@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test · Tema 2 — Evaluación ambiental de materiales (I)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+
+  :root {
+    --bg:        #f5f0e8;
+    --surface:   #faf7f2;
+    --border:    #ddd5c4;
+    --violet:    #6b5b8a;
+    --violet-lt: #ede8f5;
+    --terra:     #b85c38;
+    --terra-lt:  #f5e8e2;
+    --correct:   #4a6fa5;
+    --correct-lt:#e4ecf7;
+    --wrong:     #b85c38;
+    --wrong-lt:  #f5e8e2;
+    --text:      #2c2416;
+    --muted:     #7a6e5f;
+    --gold:      #c9a84c;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--violet);
+    color: #fff;
+    padding: 2.4rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 18px,
+      rgba(255,255,255,.04) 18px,
+      rgba(255,255,255,.04) 19px
+    );
+  }
+  header .tag {
+    display: inline-block;
+    background: transparent;
+    color: var(--gold);
+    font-family: 'Source Serif 4', serif;
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    padding: 0;
+    margin-bottom: .8rem;
+  }
+  header h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.25;
+    position: relative;
+  }
+  header p {
+    margin-top: .5rem;
+    font-size: .9rem;
+    opacity: .82;
+    position: relative;
+  }
+
+  /* ── STATS BAR ── */
+  #stats-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: .7rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .stat-pill {
+    font-size: .8rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+  }
+  .stat-pill strong { color: var(--text); font-weight: 600; }
+  #progress-wrap {
+    flex: 1;
+    min-width: 120px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  #progress-fill {
+    height: 100%;
+    background: var(--violet);
+    border-radius: 3px;
+    transition: width .4s ease;
+    width: 0%;
+  }
+
+  /* ── FILTERS ── */
+  #filter-wrap {
+    padding: 1.2rem 2rem .4rem;
+    display: flex;
+    gap: .5rem;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    font-family: 'Source Serif 4', serif;
+    font-size: .78rem;
+    padding: .3rem .85rem;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .filter-btn:hover,
+  .filter-btn.active {
+    background: var(--violet);
+    border-color: var(--violet);
+    color: #fff;
+  }
+
+  /* ── QUESTION CARDS ── */
+  #quiz-container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 1.2rem 1.5rem 3rem;
+  }
+
+  .block-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.05rem;
+    color: var(--violet);
+    border-bottom: 2px solid var(--violet);
+    padding-bottom: .3rem;
+    margin: 2rem 0 1rem;
+    letter-spacing: .02em;
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.4rem 1.6rem;
+    margin-bottom: 1rem;
+    transition: box-shadow .2s;
+  }
+  .question-card:hover { box-shadow: 0 2px 12px rgba(107,91,138,.1); }
+
+  .q-header {
+    display: flex;
+    gap: .7rem;
+    align-items: flex-start;
+    margin-bottom: .9rem;
+  }
+  .q-num {
+    background: var(--violet);
+    color: #fff;
+    font-family: 'Playfair Display', serif;
+    font-size: .85rem;
+    font-weight: 700;
+    min-width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: .05rem;
+  }
+  .q-text {
+    font-size: .97rem;
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .options { display: flex; flex-direction: column; gap: .45rem; }
+
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+    padding: .55rem .85rem;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: .92rem;
+    transition: all .18s;
+    background: var(--bg);
+    line-height: 1.5;
+  }
+  .option-label:hover { border-color: var(--violet); background: var(--violet-lt); }
+  .option-label input[type="radio"] { margin-top: .18rem; flex-shrink: 0; accent-color: var(--violet); }
+  .option-label.selected  { border-color: var(--violet); background: var(--violet-lt); }
+  .option-label.correct   { border-color: var(--correct); background: var(--correct-lt); }
+  .option-label.wrong     { border-color: var(--wrong);   background: var(--wrong-lt); }
+
+  .feedback {
+    display: none;
+    margin-top: .75rem;
+    padding: .55rem .9rem;
+    border-radius: 5px;
+    font-size: .86rem;
+    line-height: 1.5;
+  }
+  .feedback.show  { display: block; }
+  .feedback.fb-ok { background: var(--correct-lt); color: var(--correct); border-left: 3px solid var(--correct); }
+  .feedback.fb-ko { background: var(--wrong-lt);   color: var(--wrong);   border-left: 3px solid var(--wrong); }
+
+  /* ── BUTTONS ── */
+  #btn-row {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 1.5rem 2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .btn {
+    font-family: 'Source Serif 4', serif;
+    font-size: .9rem;
+    padding: .7rem 1.8rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: opacity .2s, transform .1s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--violet); color: #fff; }
+  .btn-primary:hover { opacity: .88; }
+  .btn-secondary { background: var(--surface); border: 1.5px solid var(--border); color: var(--muted); }
+  .btn-secondary:hover { border-color: var(--terra); color: var(--terra); }
+
+  /* ── RESULTS ── */
+  #results {
+    display: none;
+    max-width: 860px;
+    margin: 0 auto 3rem;
+    padding: 0 1.5rem;
+  }
+  .results-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 2.2rem 2rem;
+    text-align: center;
+  }
+  .results-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--violet);
+    margin-bottom: 1.2rem;
+  }
+  .ring-wrap {
+    display: inline-block;
+    margin: .5rem 0 1.2rem;
+  }
+  .ring-wrap svg { display: block; }
+  #score-circle {
+    stroke: var(--violet);
+    stroke-dasharray: 314;
+    stroke-dashoffset: 314;
+    transition: stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);
+    stroke-linecap: round;
+  }
+  #pct-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    fill: var(--violet);
+  }
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    margin: .8rem 0 1rem;
+  }
+  .result-stats div { font-size: .88rem; color: var(--muted); }
+  .result-stats span {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+  .s-ok { color: var(--correct); }
+  .s-ko { color: var(--wrong); }
+  #score-msg {
+    font-size: .95rem;
+    color: var(--muted);
+    margin-top: .4rem;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tag">Construcción V · Construcción Sostenible</div>
+  <h1>Tema 2 — Evaluación ambiental de materiales de construcción (I)</h1>
+  <p>Bloque 4: Materiales pétreos · Metales · Maderas</p>
+</header>
+
+<div id="stats-bar">
+  <div class="stat-pill">Preguntas respondidas: <strong id="s-answered">0</strong></div>
+  <div class="stat-pill">Total: <strong id="s-total">0</strong></div>
+  <div id="progress-wrap"><div id="progress-fill"></div></div>
+</div>
+
+<div id="filter-wrap"></div>
+<div id="quiz-container"></div>
+<div id="btn-row">
+  <button class="btn btn-primary" id="check-all-btn" onclick="checkAll()">Corregir todo</button>
+  <button class="btn btn-secondary" onclick="resetQuiz()">Reiniciar</button>
+</div>
+<div id="results">
+  <div class="results-card">
+    <h2>Resultado final</h2>
+    <div class="ring-wrap">
+      <svg width="130" height="130" viewBox="0 0 110 110">
+        <circle cx="55" cy="55" r="50" fill="none" stroke="#e8e2d8" stroke-width="9"/>
+        <circle id="score-circle" cx="55" cy="55" r="50" fill="none" stroke-width="9"
+          transform="rotate(-90 55 55)"/>
+        <text id="pct-val" x="55" y="62" text-anchor="middle" font-family="serif">0%</text>
+      </svg>
+    </div>
+    <div class="result-stats">
+      <div><span class="s-ok" id="stat-ok">0</span>Correctas</div>
+      <div><span class="s-ko" id="stat-fail">0</span>Incorrectas</div>
+    </div>
+    <div id="score-msg"></div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  BANCO DE PREGUNTAS — TEMA 2
+// ─────────────────────────────────────────────
+const QUESTIONS = [
+
+  { block:"Bloque 1 · Materiales pétreos — Descripción",
+    q:"¿Cuáles son las tres subfamilias que forman el grupo de los materiales pétreos?",
+    opts:[
+      "Áridos, cerámicos y vidrio",
+      "Áridos, materiales cerámicos, y hormigones y morteros",
+      "Áridos, acero y hormigones",
+      "Cerámicos, hormigones y maderas"
+    ], correct:1,
+    fb_ok:"Correcto. Los materiales pétreos se dividen en: áridos, materiales cerámicos, y hormigones y morteros.",
+    fb_ko:"Incorrecto. Las tres subfamilias son áridos, materiales cerámicos, y hormigones y morteros." },
+
+  { block:"Bloque 1 · Materiales pétreos — Descripción",
+    q:"¿Cuál es el contenido de energía primaria de los áridos?",
+    opts:["0,5 MJ/kg","0,1 MJ/kg","1,1 MJ/kg","2,5 MJ/kg"], correct:1,
+    fb_ok:"Correcto. El contenido de energía primaria de los áridos es de 0,1 MJ/kg, uno de los más bajos entre los materiales de construcción.",
+    fb_ko:"Incorrecto. El contenido energético de los áridos es de 0,1 MJ/kg." },
+
+  { block:"Bloque 1 · Materiales pétreos — Descripción",
+    q:"¿Qué normativa regula los áridos para hormigones?",
+    opts:["CTE","EHE 2008","RD 105/2008","Ley 22/2011"], correct:1,
+    fb_ok:"Correcto. La EHE 2008 (Instrucción de Hormigón Estructural) es la normativa de referencia para los áridos en hormigones.",
+    fb_ko:"Incorrecto. La normativa aplicable a los áridos para hormigones es la EHE 2008." },
+
+  { block:"Bloque 1 · Materiales pétreos — Descripción",
+    q:"¿Qué material cerámico presenta el mayor contenido de energía primaria según los datos del tema?",
+    opts:["Ladrillo macizo","Tejas","Cerámica vitrificada","Sanitarios"], correct:3,
+    fb_ok:"Correcto. Los sanitarios tienen el mayor contenido de energía primaria con 27,5 MJ/kg.",
+    fb_ko:"Incorrecto. Son los sanitarios los que presentan mayor energía primaria: 27,5 MJ/kg." },
+
+  { block:"Bloque 1 · Materiales pétreos — Descripción",
+    q:"¿Cuáles son los dos tipos básicos de cemento según su origen?",
+    opts:[
+      "De origen arcilloso y de origen porcelánico",
+      "De origen calcáreo y de origen arenoso",
+      "De origen volcánico y de origen sintético",
+      "De origen orgánico y de origen metálico"
+    ], correct:0,
+    fb_ok:"Correcto. Los dos tipos básicos de cemento son: de origen arcilloso (arcilla + piedra caliza) y de origen porcelánico (orgánico o volcánico).",
+    fb_ko:"Incorrecto. Los dos tipos son cemento de origen arcilloso y de origen porcelánico." },
+
+  { block:"Bloque 1 · Materiales pétreos — Descripción",
+    q:"¿Cuál es el contenido de energía primaria del cemento?",
+    opts:["1,10 MJ/kg","3 MJ/kg","7 MJ/kg","10 MJ/kg"], correct:2,
+    fb_ok:"Correcto. El cemento tiene un contenido de energía primaria de 7 MJ/kg, muy superior al de los áridos.",
+    fb_ko:"Incorrecto. El cemento tiene 7 MJ/kg de energía primaria." },
+
+  { block:"Bloque 1 · Materiales pétreos — Descripción",
+    q:"En cuanto a la reciclabilidad, ¿qué materiales tienen mayor reciclabilidad entre los hormigones: el HM y el mortero, o el HA?",
+    opts:[
+      "Mayor el HA, por las armaduras de acero",
+      "Mayor el HM y el mortero, ya que el HA incorpora armaduras que dificultan el reciclaje",
+      "Son iguales en reciclabilidad",
+      "El mortero es el menos reciclable de todos"
+    ], correct:1,
+    fb_ok:"Correcto. HM y mortero tienen mayor reciclabilidad que el HA porque las armaduras de acero dificultan el proceso.",
+    fb_ko:"Incorrecto. La reciclabilidad es mayor en HM y mortero que en HA, debido a que las armaduras complican el reciclaje." },
+
+  { block:"Bloque 1 · Materiales pétreos — Descripción",
+    q:"¿Cuáles son los áridos ligeros mencionados para los hormigones con propiedades aislantes adicionales?",
+    opts:[
+      "Arena, grava y perlita",
+      "Arlita, perlita y vermiculita",
+      "Coque, escoria y arlita",
+      "Vermiculita, arena y grava de cantera"
+    ], correct:1,
+    fb_ok:"Correcto. Los áridos ligeros para hormigones aislantes son la arlita, la perlita y la vermiculita.",
+    fb_ko:"Incorrecto. Los áridos ligeros mencionados son arlita, perlita y vermiculita." },
+
+  { block:"Bloque 1 · Materiales pétreos — Descripción",
+    q:"¿A qué normativa se acogen los materiales cerámicos según el tema?",
+    opts:["EHE 2008","RD 105/2008","CTE","ISO 14001"], correct:2,
+    fb_ok:"Correcto. Los materiales cerámicos se regulan por el CTE (Código Técnico de la Edificación).",
+    fb_ko:"Incorrecto. La normativa de los materiales cerámicos es el CTE." },
+
+  { block:"Bloque 1 · Materiales pétreos — Descripción",
+    q:"En el cuadro de peso de materiales pétreos en la edificación, ¿qué material tiene mayor presencia en un edificio de estructura de hormigón armado?",
+    opts:["Obra de fábrica","Madera","Hormigón","Metales"], correct:2,
+    fb_ok:"Correcto. En el edificio de estructura de hormigón armado, el hormigón representa 711 kg/m² (63,6 %), siendo el material dominante.",
+    fb_ko:"Incorrecto. En el edificio de hormigón armado, el hormigón domina con 711 kg/m²." },
+
+  { block:"Bloque 1 · Materiales pétreos — Descripción",
+    q:"¿En cuánto se estima el contenido de energía primaria del HM-20?",
+    opts:["0,1 MJ/kg","1,10 MJ/kg","7 MJ/kg","3 MJ/kg"], correct:1,
+    fb_ok:"Correcto. El HM-20 tiene un contenido de energía primaria de 1,10 MJ/kg.",
+    fb_ko:"Incorrecto. El HM-20 tiene 1,10 MJ/kg de energía primaria." },
+
+  { block:"Bloque 2 · Materiales pétreos — Impactos y evaluación",
+    q:"¿Cuál es el impacto crítico en la fase de retirada de los materiales pétreos?",
+    opts:["Consumo energético","Emisiones de CO₂","El volumen de residuos generados","Toxicidad de los materiales"],
+    correct:2,
+    fb_ok:"Correcto. El impacto crítico en la fase de retirada de los pétreos es el volumen de residuos generados.",
+    fb_ko:"Incorrecto. El impacto crítico es el volumen de residuos, que puede colapsar los vertederos." },
+
+  { block:"Bloque 2 · Materiales pétreos — Impactos y evaluación",
+    q:"En la fase de retirada de pétreos, ¿a qué radio máximo recomienda el PNIR que se sitúen las infraestructuras de tratamiento?",
+    opts:["5 km","10 km","15 km","25 km"], correct:2,
+    fb_ok:"Correcto. El PNIR (Plan Nacional Integrado de Residuos) recomienda que las infraestructuras de tratamiento estén en un radio de 15 km.",
+    fb_ko:"Incorrecto. El PNIR establece un radio de 15 km para las infraestructuras de tratamiento." },
+
+  { block:"Bloque 2 · Materiales pétreos — Impactos y evaluación",
+    q:"¿Qué ocurre si los residuos pétreos se llevan a vertedero en vez de reciclarse?",
+    opts:[
+      "Se aprovechan como áridos reciclados automáticamente",
+      "Se produce colapso de suelos y desaprovechamiento de recursos",
+      "Se regeneran como materias primas de calidad",
+      "No tiene impacto ambiental significativo"
+    ], correct:1,
+    fb_ok:"Correcto. El vertido de residuos pétreos provoca colapso de suelos y desaprovechamiento de recursos.",
+    fb_ko:"Incorrecto. El vertido provoca colapso de suelos y desaprovechamiento de recursos." },
+
+  { block:"Bloque 2 · Materiales pétreos — Impactos y evaluación",
+    q:"¿Por qué es posible reciclar los residuos pétreos (no contaminantes)?",
+    opts:[
+      "Porque se pueden fundir a altas temperaturas fácilmente",
+      "Mediante separación de elementos (ej. armaduras), trituración y separación granulométrica, con usos secundarios que previenen la explotación de canteras",
+      "Porque son biodegradables",
+      "Porque no generan polvo durante su tratamiento"
+    ], correct:1,
+    fb_ok:"Correcto. El reciclaje de pétreos implica separar elementos (como armaduras), triturar y separar por granulometría, obteniendo áridos reciclados que sustituyen la explotación de canteras.",
+    fb_ko:"Incorrecto. El proceso incluye separación, trituración y separación granulométrica para obtener áridos reciclados." },
+
+  { block:"Bloque 2 · Materiales pétreos — Impactos y evaluación",
+    q:"¿Cuál es el nivel de impacto ambiental de los materiales pétreos según la evaluación del tema?",
+    opts:[
+      "Impacto unitario elevado e impacto total bajo",
+      "Impacto unitario bajo e impacto total bajo",
+      "Impacto unitario bajo e impacto total elevado",
+      "Impacto unitario elevado e impacto total elevado"
+    ], correct:2,
+    fb_ok:"Correcto. Los pétreos tienen un nivel de impacto unitario bajo pero un nivel de impacto total elevado, por su uso masivo.",
+    fb_ko:"Incorrecto. La combinación correcta es impacto unitario bajo e impacto total elevado." },
+
+  { block:"Bloque 2 · Materiales pétreos — Impactos y evaluación",
+    q:"¿Cuál es el principal impacto de los materiales pétreos en la fase de producción?",
+    opts:[
+      "El consumo de áridos naturales",
+      "El cemento, por su elevado consumo energético y sus emisiones",
+      "El uso de agua en el amasado",
+      "Las armaduras de acero del hormigón armado"
+    ], correct:1,
+    fb_ok:"Correcto. En la fase de producción, el cemento es el principal problema por su elevado consumo energético y las emisiones que genera.",
+    fb_ko:"Incorrecto. El principal impacto en producción lo genera el cemento (energía y emisiones)." },
+
+  { block:"Bloque 2 · Materiales pétreos — Impactos y evaluación",
+    q:"¿Qué herramienta se utiliza para la evaluación cuantitativa del impacto ambiental de los materiales pétreos?",
+    opts:[
+      "El Registro EMAS",
+      "La Base de Datos del ITeC (bedec.aspx)",
+      "La norma ISO 14001",
+      "El BCCA Capítulo 17"
+    ], correct:1,
+    fb_ok:"Correcto. La herramienta de evaluación cuantitativa es la Base de Datos del ITeC (www.itec.es/noubedec.e/bedec.aspx).",
+    fb_ko:"Incorrecto. La herramienta utilizada es la Base de Datos del ITeC." },
+
+  { block:"Bloque 2 · Materiales pétreos — Impactos y evaluación",
+    q:"En el hormigón HA-30, ¿qué componente genera la mayor parte de la emisión de CO₂?",
+    opts:["El agua (165 kg)","El árido (1.956,30 kg)","El cemento (300 kg)","Las armaduras de acero"], correct:2,
+    fb_ok:"Correcto. El cemento (300 kg dentro del m³) es responsable de 249,90 de los 265,60 kg de CO₂ totales, siendo el componente más contaminante.",
+    fb_ko:"Incorrecto. El cemento genera la mayor parte del CO₂: 249,90 kg de los 265,60 totales." },
+
+  { block:"Bloque 2 · Materiales pétreos — Impactos y evaluación",
+    q:"¿Qué indica la inercia térmica elevada del hormigón desde el punto de vista de la sostenibilidad?",
+    opts:[
+      "Que calienta rápidamente el interior en verano",
+      "Que es útil en estrategias pasivas de aprovechamiento de la radiación solar para lograr estabilidad térmica",
+      "Que no es adecuado para climas cálidos",
+      "Que requiere muchos aditivos para estabilizarlo"
+    ], correct:1,
+    fb_ok:"Correcto. La elevada inercia térmica del hormigón lo hace útil en estrategias pasivas de aprovechamiento solar para conseguir estabilidad térmica.",
+    fb_ko:"Incorrecto. La inercia térmica elevada es positiva para estrategias pasivas de aprovechamiento solar." },
+
+  { block:"Bloque 3 · Metales — Descripción",
+    q:"¿Cuál es el contenido de energía primaria del acero con un 20% de material reciclado (acero comercial en España)?",
+    opts:["17 MJ/kg","35 MJ/kg","85 MJ/kg","220 MJ/kg"], correct:1,
+    fb_ok:"Correcto. El acero comercial en España (20% reciclado) tiene un contenido de energía primaria de 35 MJ/kg.",
+    fb_ko:"Incorrecto. El acero con 20% reciclado (comercial en España) tiene 35 MJ/kg." },
+
+  { block:"Bloque 3 · Metales — Descripción",
+    q:"¿Cuál es el contenido de energía primaria del acero 100% reciclado?",
+    opts:["7 MJ/kg","17 MJ/kg","35 MJ/kg","85 MJ/kg"], correct:1,
+    fb_ok:"Correcto. El acero 100% reciclado tiene un contenido de energía primaria de 17 MJ/kg.",
+    fb_ko:"Incorrecto. El acero 100% reciclado tiene 17 MJ/kg de energía primaria." },
+
+  { block:"Bloque 3 · Metales — Descripción",
+    q:"¿Cuál es el contenido de energía primaria del acero inoxidable?",
+    opts:["17 MJ/kg","35 MJ/kg","85 MJ/kg","160 MJ/kg"], correct:2,
+    fb_ok:"Correcto. El acero inoxidable tiene un contenido de energía primaria de 85 MJ/kg.",
+    fb_ko:"Incorrecto. El acero inoxidable tiene 85 MJ/kg de energía primaria." },
+
+  { block:"Bloque 3 · Metales — Descripción",
+    q:"¿Cuál es la principal característica ambiental del acero al final de su vida útil?",
+    opts:[
+      "Es tóxico y debe ir a vertedero especial",
+      "Tiene elevada reciclabilidad y puede venderse como materia prima generando ingresos",
+      "Solo puede reutilizarse en estructuras secundarias",
+      "Pierde todas sus propiedades al reciclarse"
+    ], correct:1,
+    fb_ok:"Correcto. El acero tiene elevada reciclabilidad, se puede reciclar mediante fundición y puede venderse como materia prima, siendo un residuo que genera ingresos.",
+    fb_ko:"Incorrecto. El acero destaca por su elevada reciclabilidad y por ser un residuo que genera ingresos al venderse como materia prima." },
+
+  { block:"Bloque 3 · Metales — Descripción",
+    q:"¿De qué mineral se extrae el aluminio y dónde se encuentra en grandes cantidades?",
+    opts:[
+      "De la hematita, en zonas templadas de Europa",
+      "De la bauxita, en selvas tropicales de zonas de alto valor ecológico",
+      "Del mineral de cobre, en zonas desérticas",
+      "Del carbón mineral, en zonas templadas"
+    ], correct:1,
+    fb_ok:"Correcto. El aluminio se obtiene de la bauxita, que se encuentra en gran cantidad en selvas tropicales de alto valor ecológico (Brasil, Perú, Chile).",
+    fb_ko:"Incorrecto. El aluminio proviene de la bauxita, ubicada en selvas tropicales de alto valor ecológico." },
+
+  { block:"Bloque 3 · Metales — Descripción",
+    q:"¿Cuál es el contenido de energía primaria del aluminio primario (sin reciclaje)?",
+    opts:["23 MJ/kg","90 MJ/kg","160 MJ/kg","220 MJ/kg"], correct:3,
+    fb_ok:"Correcto. El aluminio primario tiene 220 MJ/kg de energía primaria, siendo uno de los metales con mayor consumo energético.",
+    fb_ko:"Incorrecto. El aluminio primario tiene 220 MJ/kg de energía primaria." },
+
+  { block:"Bloque 3 · Metales — Descripción",
+    q:"¿Cuál es el contenido de energía primaria del aluminio 100% reciclado?",
+    opts:["23 MJ/kg","90 MJ/kg","160 MJ/kg","220 MJ/kg"], correct:0,
+    fb_ok:"Correcto. El aluminio 100% reciclado reduce drásticamente el consumo energético hasta 23 MJ/kg.",
+    fb_ko:"Incorrecto. El aluminio 100% reciclado tiene 23 MJ/kg, una reducción enorme frente a los 220 MJ/kg del aluminio primario." },
+
+  { block:"Bloque 3 · Metales — Descripción",
+    q:"¿Qué tratamientos superficiales recibe el aluminio en su proceso productivo?",
+    opts:[
+      "Galvanizado y cromado",
+      "Anodizado (electrólisis) y lacado",
+      "Fosfatado y pavonado",
+      "Solo lacado en polvo"
+    ], correct:1,
+    fb_ok:"Correcto. Los tratamientos superficiales del aluminio son el anodizado (electrólisis) y el lacado.",
+    fb_ko:"Incorrecto. Los tratamientos superficiales del aluminio son el anodizado y el lacado." },
+
+  { block:"Bloque 3 · Metales — Descripción",
+    q:"¿Cuál es el nivel de reciclaje del aluminio en España según los datos del tema?",
+    opts:["10%","30%","60%","90%"], correct:1,
+    fb_ok:"Correcto. El nivel de reciclaje del aluminio en España es del 30%, aunque puede reciclarse tantas veces como se desee sin perder calidad.",
+    fb_ko:"Incorrecto. El nivel de reciclaje del aluminio en España es del 30%." },
+
+  { block:"Bloque 3 · Metales — Descripción",
+    q:"¿En qué condición se corroe el cobre?",
+    opts:[
+      "Con agua de pH alto (básico)",
+      "Con agua de pH bajo (ácido, menor de 7)",
+      "Con agua destilada a temperatura ambiente",
+      "Con agua de mar saturada en sales"
+    ], correct:1,
+    fb_ok:"Correcto. El cobre se corroe con agua de pH bajo (ácido, pH < 7).",
+    fb_ko:"Incorrecto. La corrosión del cobre se produce con agua de pH ácido (menor de 7)." },
+
+  { block:"Bloque 3 · Metales — Descripción",
+    q:"¿Cuál es la relación de energía primaria entre el cobre, el acero y el aluminio?",
+    opts:[
+      "Acero > Cobre > Aluminio",
+      "Aluminio > Acero > Cobre",
+      "Cobre > Acero > Aluminio",
+      "Aluminio > Cobre > Acero"
+    ], correct:3,
+    fb_ok:"Correcto. El orden de mayor a menor energía primaria es: Aluminio (160–220) > Cobre (90–150) > Acero (17–85) MJ/kg.",
+    fb_ko:"Incorrecto. La jerarquía correcta es Aluminio > Cobre > Acero en contenido energético." },
+
+  { block:"Bloque 3 · Metales — Descripción",
+    q:"¿Cuáles son las principales aplicaciones del cobre en la edificación?",
+    opts:[
+      "Estructuras, cimentaciones y fachadas",
+      "Tuberías de agua potable, tuberías de gas y cableado eléctrico",
+      "Carpinterías y cerramientos exteriores",
+      "Armaduras de hormigón armado"
+    ], correct:1,
+    fb_ok:"Correcto. El cobre se usa en tuberías de agua potable, tuberías de gas y cableado eléctrico.",
+    fb_ko:"Incorrecto. Las aplicaciones del cobre son tuberías de agua, tuberías de gas y cableado eléctrico." },
+
+  { block:"Bloque 4 · Metales — Impactos y evaluación",
+    q:"¿Cuál es el metal con mayor contenido de energía primaria según los datos del tema (incluyendo plomo)?",
+    opts:["Aluminio (160-220 MJ/kg)","Plomo (210 MJ/kg)","Cobre (90-150 MJ/kg)","Zinc (65 MJ/kg)"], correct:0,
+    fb_ok:"Correcto. El aluminio tiene el mayor rango con 160–220 MJ/kg, superando incluso al plomo (210 MJ/kg) en su extremo máximo.",
+    fb_ko:"Incorrecto. El aluminio (160–220 MJ/kg) es el de mayor consumo energético, igualando o superando al plomo." },
+
+  { block:"Bloque 4 · Metales — Impactos y evaluación",
+    q:"Según el Cuadro 3, ¿qué nivel de impacto en 'Efecto invernadero' tiene el aluminio?",
+    opts:["+++ (impacto pequeño)","++ (impacto medio)","+ (impacto elevado)","Sin impacto"], correct:2,
+    fb_ok:"Correcto. El aluminio tiene '+' (impacto elevado) en efecto invernadero según el Cuadro 3 de la Guía de Construcción Sostenible.",
+    fb_ko:"Incorrecto. El aluminio tiene '+' en efecto invernadero, lo que indica impacto elevado en esa categoría." },
+
+  { block:"Bloque 4 · Metales — Impactos y evaluación",
+    q:"Según el Cuadro 3, ¿qué nivel de 'Residuos sólidos' tienen el acero y el aluminio?",
+    opts:["+ (pequeño)","++ (medio)","+++ (elevado)","Sin dato"], correct:2,
+    fb_ok:"Correcto. Tanto el acero como el aluminio tienen +++ en la categoría de residuos sólidos, lo que indica el mayor nivel de impacto en esa categoría.",
+    fb_ko:"Incorrecto. Acero y aluminio tienen +++ (mayor impacto) en residuos sólidos." },
+
+  { block:"Bloque 4 · Metales — Impactos y evaluación",
+    q:"¿Cuáles son los dos principales impactos positivos (+) de los metales como materiales de construcción?",
+    opts:[
+      "Bajo coste y fácil instalación",
+      "Reciclabilidad y resistencia (menor consumo de material para soportar las mismas cargas)",
+      "Disponibilidad local y larga durabilidad",
+      "Ligereza y fácil mecanizado"
+    ], correct:1,
+    fb_ok:"Correcto. Los principales impactos positivos de los metales son su reciclabilidad y su resistencia, que permite usar menos material para soportar las mismas cargas.",
+    fb_ko:"Incorrecto. Los impactos positivos son la reciclabilidad y la resistencia (eficiencia estructural)." },
+
+  { block:"Bloque 5 · Maderas — Descripción y tipos",
+    q:"¿Cuál es el contenido de energía primaria de la madera maciza?",
+    opts:["1 MJ/kg","3 MJ/kg","7 MJ/kg","14 MJ/kg"], correct:1,
+    fb_ok:"Correcto. La madera maciza tiene un contenido de energía primaria de 3 MJ/kg (o 2-3 MJ/kg en el dato de obtención).",
+    fb_ko:"Incorrecto. La madera maciza tiene 3 MJ/kg de energía primaria." },
+
+  { block:"Bloque 5 · Maderas — Descripción y tipos",
+    q:"¿Qué peculiaridad tiene la madera respecto a otros materiales de construcción?",
+    opts:[
+      "Es el único material completamente inorgánico",
+      "Procede de un ser vivo y es renovable",
+      "No requiere ningún tratamiento previo a su uso",
+      "Es el material con menor resistencia a compresión"
+    ], correct:1,
+    fb_ok:"Correcto. La peculiaridad de la madera es que procede de un ser vivo, lo que la hace renovable.",
+    fb_ko:"Incorrecto. La peculiaridad de la madera es que procede de un ser vivo, siendo renovable." },
+
+  { block:"Bloque 5 · Maderas — Descripción y tipos",
+    q:"¿Cómo se ordena la pureza/calidad ambiental de los tipos de madera de mayor a menor?",
+    opts:[
+      "Aglomerados > Contrachapados > Macizas",
+      "Contrachapados > Macizas > Aglomerados",
+      "Macizas > Contrachapados > Aglomerados",
+      "Todos son equivalentes"
+    ], correct:2,
+    fb_ok:"Correcto. La madera maciza es la de mayor calidad ambiental, seguida de los contrachapados y finalmente los aglomerados.",
+    fb_ko:"Incorrecto. El orden de mayor a menor calidad ambiental es: Macizas > Contrachapados > Aglomerados." },
+
+  { block:"Bloque 5 · Maderas — Descripción y tipos",
+    q:"¿Qué significa que una madera provenga de un 'bosque certificado'?",
+    opts:[
+      "Que ha sido tratada con productos químicos certificados",
+      "Que ha sido procesada con maquinaria homologada",
+      "Que procede de bosques gestionados respetando el medio ambiente y los derechos humanos",
+      "Que cumple las normas técnicas de resistencia estructural"
+    ], correct:2,
+    fb_ok:"Correcto. Los bosques certificados son los gestionados respetando el medio ambiente y los derechos humanos.",
+    fb_ko:"Incorrecto. Bosque certificado significa que está gestionado respetando el medio ambiente y los derechos humanos." },
+
+  { block:"Bloque 5 · Maderas — Descripción y tipos",
+    q:"¿Cuál es el contenido de energía primaria de los tableros contrachapados?",
+    opts:["2-3 MJ/kg","5-15 MJ/kg","14-26 MJ/kg","30-40 MJ/kg"], correct:1,
+    fb_ok:"Correcto. Los tableros contrachapados tienen un contenido de energía primaria de 5–15 MJ/kg.",
+    fb_ko:"Incorrecto. Los tableros contrachapados tienen 5–15 MJ/kg de energía primaria." },
+
+  { block:"Bloque 5 · Maderas — Descripción y tipos",
+    q:"¿Qué sustancia nociva se encuentra en las sustancias adhesivas de los tableros contrachapados y aglomerados?",
+    opts:["Amianto","Formaldehídos","Bifenilos policlorados (PCB)","Plomo"],
+    correct:1,
+    fb_ok:"Correcto. Los tableros contrachapados y aglomerados contienen formaldehídos en sus adhesivos, que se desprenden a lo largo de toda su vida útil.",
+    fb_ko:"Incorrecto. La sustancia nociva presente en los adhesivos es el formaldehído." },
+
+  { block:"Bloque 5 · Maderas — Descripción y tipos",
+    q:"¿Por qué es difícil reciclar los tableros contrachapados y aglomerados?",
+    opts:[
+      "Porque son demasiado pesados para transportar",
+      "Porque son residuos mixtos y tóxicos (madera + adhesivos con formaldehídos)",
+      "Porque no existe tecnología para triturarlos",
+      "Porque son materiales biodegradables que se descomponen antes del reciclaje"
+    ], correct:1,
+    fb_ok:"Correcto. Los tableros son residuos mixtos y tóxicos (madera + adhesivos con formaldehídos), lo que dificulta enormemente su reciclaje.",
+    fb_ko:"Incorrecto. La dificultad de reciclaje se debe a que son residuos mixtos y tóxicos." },
+
+  { block:"Bloque 5 · Maderas — Descripción y tipos",
+    q:"¿Cuál es el contenido de energía primaria de los tableros aglomerados?",
+    opts:["2-3 MJ/kg","5-15 MJ/kg","14-26 MJ/kg","30-40 MJ/kg"], correct:2,
+    fb_ok:"Correcto. Los tableros aglomerados tienen 14–26 MJ/kg de energía primaria, siendo los de mayor contenido energético entre los tipos de madera.",
+    fb_ko:"Incorrecto. Los aglomerados tienen 14–26 MJ/kg de energía primaria." },
+
+  { block:"Bloque 5 · Maderas — Descripción y tipos",
+    q:"¿De qué se obtienen los tableros aglomerados?",
+    opts:[
+      "Del desenrollado de troncos de árboles tropicales",
+      "Del aserrado de troncos de pino y abeto",
+      "De virutas o serrín encolados a presión, procedentes de subproductos madereros o residuos triturados",
+      "De láminas de madera maciza prensadas en frío"
+    ], correct:2,
+    fb_ok:"Correcto. Los aglomerados se obtienen de virutas o serrín encolados a presión, siendo el material base subproductos de la explotación maderera o residuos triturados.",
+    fb_ko:"Incorrecto. Los aglomerados se producen a partir de virutas o serrín encolados a presión." },
+
+  { block:"Bloque 5 · Maderas — Descripción y tipos",
+    q:"¿Cuáles son las aplicaciones de los tableros contrachapados mencionadas en el tema?",
+    opts:[
+      "Estructuras portantes y cimentaciones",
+      "Puertas interiores, tabiques separadores, muebles y equipamiento",
+      "Cubiertas inclinadas y fachadas ventiladas",
+      "Revestimientos exteriores y tarimas de exterior"
+    ], correct:1,
+    fb_ok:"Correcto. Los tableros contrachapados se aplican en puertas interiores, tabiques separadores, muebles y equipamiento.",
+    fb_ko:"Incorrecto. Los contrachapados se usan en puertas interiores, tabiques, muebles y equipamiento." },
+
+  { block:"Bloque 6 · Maderas — Tratamientos",
+    q:"¿Cuál es la principal función de los tratamientos protectores de la madera?",
+    opts:[
+      "Aumentar la resistencia estructural",
+      "Proteger frente a agentes agresivos (insectos, hongos, carcoma, humedad) y mejorar el acabado estético",
+      "Reducir el contenido de energía primaria",
+      "Facilitar el reciclaje al final de la vida útil"
+    ], correct:1,
+    fb_ok:"Correcto. Los tratamientos protectores tienen dos funciones: protección frente a agentes agresivos (insectos, hongos, carcoma, humedad) y motivos estéticos.",
+    fb_ko:"Incorrecto. La función es proteger frente a agentes agresivos y mejorar el acabado estético." },
+
+  { block:"Bloque 6 · Maderas — Tratamientos",
+    q:"¿Cuál de los siguientes tratamientos de la madera se describe como la solución más favorable para el medio ambiente y la salud?",
+    opts:[
+      "Compuestos de zinc",
+      "Diclofluanida",
+      "Compuestos de boro",
+      "Permetrín"
+    ], correct:2,
+    fb_ok:"Correcto. Los compuestos de boro se describen como la solución más favorable para el medio ambiente y la salud: son insecticidas y fungicidas con baja toxicidad, sin emisiones nocivas e incoloros.",
+    fb_ko:"Incorrecto. Los compuestos de boro son la solución más favorable por su baja toxicidad y ausencia de emisiones nocivas." },
+
+  { block:"Bloque 6 · Maderas — Tratamientos",
+    q:"¿Cuál es la principal desventaja de los compuestos de boro como tratamiento de la madera?",
+    opts:[
+      "Alta toxicidad para las personas",
+      "Elevado coste de aplicación",
+      "Baja fijación en la madera (3-5 años) e imposibilidad de comprobar su penetración por ser incoloros",
+      "Cambian el color de la madera volviéndola marrón oscuro"
+    ], correct:2,
+    fb_ok:"Correcto. Las desventajas del boro son su baja fijación (3-5 años) y que al ser incoloro es imposible comprobar la penetración del producto.",
+    fb_ko:"Incorrecto. Las desventajas del boro son la baja fijación (3-5 años) y la dificultad para comprobar su penetración." },
+
+  { block:"Bloque 6 · Maderas — Tratamientos",
+    q:"¿Qué riesgo presentan los compuestos de zinc como tratamiento para la madera?",
+    opts:[
+      "Son incoloros y difíciles de controlar",
+      "Tienen toxicidad para las personas, son irritantes para ojos y piel, y su disolvente emite vapores nocivos",
+      "Producen manchas permanentes en la madera",
+      "Tienen un elevado GWP y contribuyen al efecto invernadero"
+    ], correct:1,
+    fb_ok:"Correcto. Los compuestos de zinc son tóxicos para las personas, irritantes para ojos y piel, y su disolvente emite vapores nocivos en ambientes poco ventilados.",
+    fb_ko:"Incorrecto. Los compuestos de zinc presentan toxicidad, son irritantes y sus disolventes emiten vapores nocivos." },
+
+  { block:"Bloque 6 · Maderas — Tratamientos",
+    q:"¿Qué consecuencias para la salud pueden tener los tratamientos con Diclofluanida/Permetrín?",
+    opts:[
+      "Solo producen irritación cutánea leve",
+      "Toxicidad, irritación de ojos y piel, daños en el sistema nervioso y posibles daños genéticos (alteración del ADN)",
+      "Únicamente efectos carcinógenos a largo plazo",
+      "No tienen efectos demostrados sobre la salud humana"
+    ], correct:1,
+    fb_ok:"Correcto. La Diclofluanida y el Permetrín pueden causar toxicidad, irritación de ojos y piel, daños en el sistema nervioso y posibles daños genéticos (alteración del ADN).",
+    fb_ko:"Incorrecto. Estos tratamientos causan toxicidad, irritación, daños neurológicos y posibles daños genéticos." },
+
+  { block:"Bloque 6 · Maderas — Tratamientos",
+    q:"¿Por qué los tratamientos de acabados interiores con productos protectores se consideran 'innecesarios'?",
+    opts:[
+      "Porque la madera interior no necesita protección frente a hongos",
+      "Porque la normativa los prohíbe en interiores",
+      "Porque los acabados interiores son principalmente por motivos estéticos, no de protección ambiental",
+      "Porque son demasiado costosos para uso interior"
+    ], correct:2,
+    fb_ok:"Correcto. Los tratamientos interiores tienen principalmente motivos estéticos, sin necesidad real de protección frente a agentes agresivos, por lo que se consideran innecesarios desde el punto de vista ambiental.",
+    fb_ko:"Incorrecto. Los tratamientos interiores son básicamente estéticos y por eso se califican como innecesarios." },
+
+  { block:"Bloque 7 · Maderas — Impactos y evaluación",
+    q:"¿Cuál es el principal impacto negativo de la madera en la fase de extracción?",
+    opts:[
+      "El elevado consumo de agua en el proceso de secado",
+      "El consumo de recursos naturales: agotamiento, transformación del medio (ecosistemas, paisaje, terreno) y tala descontrolada",
+      "Las emisiones de CO₂ durante el transporte de los troncos",
+      "La generación de residuos tóxicos en el aserradero"
+    ], correct:1,
+    fb_ok:"Correcto. Los principales impactos en la fase de extracción son el consumo de recursos naturales: agotamiento de los mismos, transformación del medio (ecosistemas sensibles, paisaje, terreno) y la tala descontrolada.",
+    fb_ko:"Incorrecto. El impacto principal en extracción es el consumo de recursos y la transformación del medio por tala descontrolada." },
+
+  { block:"Bloque 7 · Maderas — Impactos y evaluación",
+    q:"¿Cuál es el principal impacto negativo de la madera en la fase de producción?",
+    opts:[
+      "Los procesos productivos (desmoche, despiece, secado) y la toxicidad de los tratamientos de conservación",
+      "El elevado consumo de agua en los procesos",
+      "Las emisiones de ruido durante el aserrado",
+      "La generación de residuos peligrosos por los adhesivos"
+    ], correct:0,
+    fb_ok:"Correcto. En la fase de producción destacan los procesos de desmoche, despiece y secado, y especialmente la toxicidad de los tratamientos de conservación y transformación.",
+    fb_ko:"Incorrecto. En producción, los impactos son los procesos productivos y la toxicidad de los tratamientos." },
+
+  { block:"Bloque 7 · Maderas — Impactos y evaluación",
+    q:"¿Por qué la madera se considera un 'material sostenible de uso recomendable'?",
+    opts:[
+      "Porque es el material más resistente de todos los analizados",
+      "Porque es más barato que el hormigón y el acero",
+      "Por la gestión sostenible de los bosques certificados y el uso de tratamientos naturales",
+      "Porque no genera ningún residuo durante su uso"
+    ], correct:2,
+    fb_ok:"Correcto. La madera es recomendable cuando proviene de bosques gestionados de forma sostenible (certificados) y se aplican tratamientos naturales.",
+    fb_ko:"Incorrecto. La madera es sostenible gracias a la gestión forestal certificada y el uso de tratamientos naturales." },
+
+  { block:"Bloque 8 · Comparativa y conclusiones",
+    q:"¿Cuál de los siguientes materiales tiene el menor impacto en 'Energía'?",
+    opts:["Acero (++)","Aluminio (+)","Poliestireno (+)","PVC (++)"], correct:1,
+    fb_ok:"Correcto. El aluminio y el poliestireno tienen '+' (nivel intermedio/menor) en la categoría de energía. El aluminio tiene '+' al igual que el poliestireno, siendo los más favorables junto con el poliuretano.",
+    fb_ko:"Incorrecto. Aluminio y poliestireno tienen '+' en energía (menor nivel de impacto energético en la escala del cuadro)." },
+
+  { block:"Bloque 8 · Comparativa y conclusiones",
+    q:"¿Qué tres criterios definen un material de construcción eco-eficiente?",
+    opts:[
+      "Máxima resistencia, mínimo peso y coste más bajo",
+      "Máximas prestaciones, mínimo impacto ambiental en todo el ciclo de vida y mínimo impacto económico-social",
+      "Solo uso de materiales locales, reciclados y renovables",
+      "Cero emisiones de CO₂ durante la fabricación"
+    ], correct:1,
+    fb_ok:"Correcto. Un material eco-eficiente debe tener: máximas prestaciones (eficiente y duradero), mínimo impacto ambiental a lo largo de su ciclo de vida y mínimo impacto económico y social.",
+    fb_ko:"Incorrecto. Los criterios son máximas prestaciones, mínimo impacto ambiental en el CV y mínimo impacto económico-social." },
+
+  { block:"Bloque 8 · Comparativa y conclusiones",
+    q:"¿Qué característica de las materias primas es preferible desde el punto de vista de la sostenibilidad?",
+    opts:[
+      "Que sean de alto rendimiento energético",
+      "Que sean renovables, recicladas, inocuas y locales",
+      "Que sean de importación certificada",
+      "Que tengan alta resistencia mecánica"
+    ], correct:1,
+    fb_ok:"Correcto. Las materias primas preferibles son las renovables, recicladas, inocuas y locales (menor huella de transporte).",
+    fb_ko:"Incorrecto. Las materias primas preferibles son las renovables, recicladas, inocuas y locales." },
+
+  { block:"Bloque 8 · Comparativa y conclusiones",
+    q:"¿Qué relación deben tener los residuos inevitables con la gestión de fin de vida?",
+    opts:[
+      "Deben enviarse siempre a vertedero controlado",
+      "Deben ser recuperables: reutilizables antes que reciclables",
+      "Deben incinerarse para recuperar energía",
+      "Deben almacenarse hasta que exista tecnología de reciclaje"
+    ], correct:1,
+    fb_ok:"Correcto. Los residuos inevitables deben ser recuperables, priorizando la reutilización sobre el reciclaje.",
+    fb_ko:"Incorrecto. La jerarquía es: residuos recuperables, siendo reutilizables preferibles a reciclables." },
+
+  { block:"Bloque 8 · Comparativa y conclusiones",
+    q:"¿Cuáles son los tres pilares de la sostenibilidad que se equilibran en la construcción sostenible?",
+    opts:[
+      "Técnico, legal y económico",
+      "Tecnológico, económico y social-ambiental",
+      "Ambiental, económico y tecnológico (con lo social integrado)",
+      "Local, nacional e internacional"
+    ], correct:2,
+    fb_ok:"Correcto. Los tres pilares son el tecnológico, el económico y el ambiental-social, representados en el diagrama de círculos del tema.",
+    fb_ko:"Incorrecto. Los tres pilares son el tecnológico, económico y ambiental (con la dimensión social integrada)." },
+
+  { block:"Bloque 8 · Comparativa y conclusiones",
+    q:"¿Qué ventaja ambiental aportan los usos secundarios de los áridos reciclados?",
+    opts:[
+      "Aumentan la resistencia de los nuevos hormigones",
+      "Reducen el coste de construcción en un 50%",
+      "Previenen la explotación de canteras naturales",
+      "Eliminan la necesidad de cemento en los morteros"
+    ], correct:2,
+    fb_ok:"Correcto. El reciclaje de áridos pétreos para usos secundarios previene la explotación de nuevas canteras naturales.",
+    fb_ko:"Incorrecto. El beneficio clave de los áridos reciclados es que previenen la explotación de canteras naturales." }
+
+]; // fin QUESTIONS
+
+// ─────────────────────────────────────────────
+//  LÓGICA
+// ─────────────────────────────────────────────
+const TOTAL = QUESTIONS.length;
+let answers  = {};
+let checked  = false;
+
+const blocks = [...new Set(QUESTIONS.map(q => q.block))];
+document.getElementById('s-total').textContent = TOTAL;
+
+// Filtros
+const filterWrap = document.getElementById('filter-wrap');
+const allBtn = document.createElement('button');
+allBtn.className = 'filter-btn active';
+allBtn.textContent = 'Todas';
+allBtn.dataset.block = 'ALL';
+filterWrap.appendChild(allBtn);
+blocks.forEach(b => {
+  const btn = document.createElement('button');
+  btn.className = 'filter-btn';
+  btn.textContent = b;
+  btn.dataset.block = b;
+  filterWrap.appendChild(btn);
+});
+
+filterWrap.addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const sel = btn.dataset.block;
+  document.querySelectorAll('.question-card').forEach(card => {
+    card.style.display = (sel === 'ALL' || card.dataset.block === sel) ? '' : 'none';
+  });
+  document.querySelectorAll('.block-title').forEach(t => {
+    t.style.display = (sel === 'ALL' || t.dataset.block === sel) ? '' : 'none';
+  });
+});
+
+function renderQuestions() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  let curBlock = '';
+  QUESTIONS.forEach((item, i) => {
+    if (item.block !== curBlock) {
+      curBlock = item.block;
+      const title = document.createElement('div');
+      title.className = 'block-title';
+      title.textContent = curBlock;
+      title.dataset.block = curBlock;
+      container.appendChild(title);
+    }
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.dataset.correct = item.correct;
+    card.dataset.block = item.block;
+    card.innerHTML = `
+      <div class="q-header">
+        <div class="q-num">${i+1}</div>
+        <div class="q-text">${item.q}</div>
+      </div>
+      <div class="options">
+        ${item.opts.map((o,j) => `
+          <label class="option-label" data-q="${i}" data-val="${j}">
+            <input type="radio" name="q${i}" value="${j}"> ${o}
+          </label>`).join('')}
+      </div>
+      <div class="feedback fb-ok">${'✔ ' + item.fb_ok}</div>
+      <div class="feedback fb-ko">${'✘ ' + item.fb_ko}</div>
+    `;
+    container.appendChild(card);
+  });
+
+  document.querySelectorAll('.option-label').forEach(label => {
+    label.addEventListener('click', () => {
+      if (checked) return;
+      const q = label.dataset.q;
+      const val = label.dataset.val;
+      document.querySelectorAll(`[data-q="${q}"]`).forEach(l => l.classList.remove('selected'));
+      label.classList.add('selected');
+      answers[q] = val;
+      updateStats();
+    });
+  });
+}
+
+function updateStats() {
+  const count = Object.keys(answers).length;
+  document.getElementById('s-answered').textContent = count;
+  const pct = TOTAL ? (count / TOTAL * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function checkAll() {
+  if (Object.keys(answers).length < TOTAL) {
+    const go = confirm(`Tienes ${TOTAL - Object.keys(answers).length} pregunta(s) sin responder. ¿Continuar?`);
+    if (!go) return;
+  }
+  checked = true;
+  let correct = 0;
+  document.querySelectorAll('.question-card').forEach((card, i) => {
+    const correctVal = String(card.dataset.correct);
+    const selected = card.querySelector('input[type="radio"]:checked');
+    const fb_ok = card.querySelectorAll('.feedback')[0];
+    const fb_ko = card.querySelectorAll('.feedback')[1];
+
+    card.querySelectorAll('.option-label').forEach(label => {
+      label.style.pointerEvents = 'none';
+      if (label.dataset.val === correctVal) {
+        label.classList.add('correct');
+        label.classList.remove('selected');
+      }
+    });
+
+    if (selected) {
+      if (selected.value === correctVal) {
+        correct++;
+        fb_ok.classList.add('show');
+      } else {
+        selected.closest('.option-label').classList.add('wrong');
+        fb_ko.classList.add('show');
+      }
+    } else {
+      fb_ko.classList.add('show');
+    }
+  });
+
+  const results = document.getElementById('results');
+  results.style.display = 'block';
+  results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const pct = Math.round((correct / TOTAL) * 100);
+  document.getElementById('pct-val').textContent = pct + '%';
+  document.getElementById('stat-ok').textContent  = correct;
+  document.getElementById('stat-fail').textContent = TOTAL - correct;
+
+  const msg = pct >= 90 ? '🏆 Excelente dominio del tema. ¡Enhorabuena!'
+    : pct >= 70 ? '👍 Buen resultado. Repasa los fallos.'
+    : pct >= 50 ? '📚 Aprobado justo. Conviene repasar más.'
+    : '⚠ Necesitas repasar el tema con más profundidad.';
+  document.getElementById('score-msg').textContent = msg;
+
+  const circumference = 314;
+  const offset = circumference - (pct / 100) * circumference;
+  setTimeout(() => {
+    document.getElementById('score-circle').style.strokeDashoffset = offset;
+  }, 200);
+
+  document.getElementById('check-all-btn').disabled = true;
+  document.getElementById('check-all-btn').style.opacity = '0.4';
+}
+
+function resetQuiz() { location.reload(); }
+
+renderQuestions();
+</script>
+</body>
+</html>
